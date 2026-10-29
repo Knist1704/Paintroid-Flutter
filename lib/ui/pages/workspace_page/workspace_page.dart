@@ -7,6 +7,8 @@ import 'package:paintroid/ui/pages/workspace_page/components/bottom_bar/bottom_n
 import 'package:paintroid/ui/pages/workspace_page/components/bottom_bar/tool_options/tool_options.dart';
 import 'package:paintroid/ui/pages/workspace_page/components/drawing_surface/drawing_canvas.dart';
 import 'package:paintroid/ui/pages/workspace_page/components/drawing_surface/exit_fullscreen_button.dart';
+import 'package:paintroid/ui/pages/workspace_page/components/layers_panel/layers_panel.dart';
+import 'package:paintroid/core/providers/state/layers_panel_visibility_state_provider.dart';
 import 'package:paintroid/ui/pages/workspace_page/components/top_bar/top_app_bar.dart';
 import 'package:paintroid/ui/shared/dialogs/discard_changes_dialog.dart';
 import 'package:toast/toast.dart';
@@ -81,6 +83,23 @@ class _WorkspaceScreenState extends ConsumerState<WorkspacePage> {
               )
             else
               const ToolOptions(),
+
+            const LayersPanel(),
+            
+            Positioned(
+              top: 0,
+              right: 0,
+              bottom: 0,
+              width: 24,
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onHorizontalDragEnd: (details) {
+                  if ((details.primaryVelocity ?? 0) < -100) {
+                    ref.read(layersPanelVisibilityStateProvider.notifier).show();
+                  }
+                },
+              ),
+            ),
           ],
         ),
         bottomNavigationBar: isFullscreen ? null : const BottomNavBar(),
