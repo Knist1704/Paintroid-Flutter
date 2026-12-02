@@ -1,30 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:paintroid/core/providers/state/layers_panel_visibility_state_provider.dart';
-
-class LayerData {
-  final String id;
-  final double opacity;
-  final bool isVisible;
-
-  LayerData({
-    required this.id,
-    this.opacity = 100.0,
-    this.isVisible = true,
-  });
-
-  LayerData copyWith({
-    String? id,
-    double? opacity,
-    bool? isVisible,
-  }) {
-    return LayerData(
-      id: id ?? this.id,
-      opacity: opacity ?? this.opacity,
-      isVisible: isVisible ?? this.isVisible,
-    );
-  }
-}
+import 'package:paintroid/core/models/layer_data.dart';
 
 class LayersPanel extends ConsumerStatefulWidget {
   const LayersPanel({super.key});
@@ -68,55 +45,51 @@ class _LayersPanelState extends ConsumerState<LayersPanel> {
         color: isVisible
             ? Colors.black.withValues(alpha: 0.6)
             : Colors.transparent,
-        child: Stack(
-          children: [
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                ref.read(layersPanelVisibilityStateProvider.notifier).hide();
-              },
-              onHorizontalDragEnd: (details) {
-                final velocity = details.primaryVelocity ?? 0;
-                if (velocity > 100) {
-                  ref.read(layersPanelVisibilityStateProvider.notifier).hide();
-                }
-              },
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
-                  transform: Matrix4.translationValues(
-                    isVisible ? 0 : LayersPanel.panelWidth,
-                    0,
-                    0,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            ref.read(layersPanelVisibilityStateProvider.notifier).hide();
+          },
+          onHorizontalDragEnd: (details) {
+            final velocity = details.primaryVelocity ?? 0;
+            if (velocity > 100) {
+              ref.read(layersPanelVisibilityStateProvider.notifier).hide();
+            }
+          },
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+              transform: Matrix4.translationValues(
+                isVisible ? 0 : LayersPanel.panelWidth,
+                0,
+                0,
+              ),
+              child: Material(
+                elevation: 8,
+                child: Container(
+                  width: LayersPanel.panelWidth,
+                  constraints: BoxConstraints(
+                    maxHeight: maxPanelHeight,
                   ),
-                  child: Material(
-                    elevation: 8,
-                    child: Container(
-                      width: LayersPanel.panelWidth,
-                      constraints: BoxConstraints(
-                        maxHeight: maxPanelHeight,
+                  color: const Color(0xFF4A7C8C),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildHeader(),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: _buildLayersList(),
+                        ),
                       ),
-                      color: const Color(0xFF4A7C8C),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _buildHeader(),
-                          Flexible(
-                            child: SingleChildScrollView(
-                              child: _buildLayersList(),
-                            ),
-                          ),
-                          _buildFooter(),
-                        ],
-                      ),
-                    ),
+                      _buildFooter(),
+                    ],
                   ),
                 ),
-              )
-            )
-          ]
+              ),
+            ),
+          )
         )
       ) 
     );
